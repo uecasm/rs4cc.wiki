@@ -9,7 +9,7 @@ Note that due to the flexibility and power of lua coding, each peripheral block 
 Within your lua program, simply call:
 
 ```lua
-rs = peripheral.wrap("right");
+storage = peripheral.wrap("right");
 ```
 
 (or substitute whichever side of the computer that the peripheral block is located, or the name of the modem attached to the peripheral block).  You can then use this to make calls to the API below.
@@ -81,21 +81,21 @@ If the direction is not specified, then `"down"` is the default.
 
 ## Informational
 
-### `rs.isConnected()`
+### `storage.isConnected()`
 
 Whether the RS network is currently connected.  This is the only API that will not return `nil` if the network is disconnected.
 
 * **Returns**: _boolean_ true if the network is connected; false otherwise.
 * **Since**: 1.0.0
 
-### `rs.getEnergyUsage()`
+### `storage.getEnergyUsage()`
 
 Gets the energy usage of this network.
 
 * **Returns**: _number_ The RF/t energy usage of this network.
 * **Since**: 1.0.0
 
-### `rs.getStorages()`
+### `storage.getStorages()`
 
 Gets the storage capacity and usage of this network.
 
@@ -104,21 +104,21 @@ Gets the storage capacity and usage of this network.
 ** `devices`: an array of each individual storage device's `type`, `capacity`, and `usage`.
 * **Since**: 1.0.0
 
-### `rs.getItems()`
+### `storage.getItems()`
 
 Gets information about all items stored in the network.
 
 * **Returns**: _table_ An array of link:#itemdesc[item description]s.
 * **Since**: 1.0.0
 
-### `rs.getFluids()`
+### `storage.getFluids()`
 
 Gets information about all fluids stored in the network.
 
 * **Returns**: _table_ An array of link:#fluiddesc[fluid description]s.
 * **Since**: 1.0.0
 
-### `rs.getItem(item[, compareNBT])`
+### `storage.getItem(item[, compareNBT])`
 
 Gets information about a particular item stored in the network.
 
@@ -130,7 +130,7 @@ Gets information about a particular item stored in the network.
 * **Returns**: _table_ The link:#itemdesc[item description] of the first matching item found, or an empty table if there was no such item.
 * **Since**: 1.0.0
 
-### `rs.getFluid(fluid[, compareNBT])`
+### `storage.getFluid(fluid[, compareNBT])`
 
 Gets information about a particular fluid stored in the network.
 
@@ -144,21 +144,21 @@ Gets information about a particular fluid stored in the network.
 
 ## Auto-Crafting
 
-### `rs.getPatterns()`
+### `storage.getPatterns()`
 
 Gets all known item crafting patterns.
 
 * **Returns**: _table_ An array of item link:#pattern[crafting patterns].
 * **Since**: 1.0.0
 
-### `rs.getFluidPatterns()`
+### `storage.getFluidPatterns()`
 
 Gets all known fluid crafting patterns.
 
 * **Returns**: _table_ An array of fluid link:#pattern[crafting patterns].
 * **Since**: 1.0.0
 
-### `rs.hasPattern(item)`
+### `storage.hasPattern(item)`
 
 Checks whether the system knows how to craft the specified item.
 
@@ -169,7 +169,7 @@ Checks whether the system knows how to craft the specified item.
 * **Returns**: _boolean_ True if a pattern exists; false if it does not.
 * **Since**: 1.0.0
 
-### `rs.hasFluidPattern(fluid)`
+### `storage.hasFluidPattern(fluid)`
 
 Checks whether the system knows how to craft the specified fluid.
 
@@ -180,7 +180,7 @@ Checks whether the system knows how to craft the specified fluid.
 * **Returns**: _boolean_ True if a pattern exists; false if it does not.
 * **Since**: 1.0.0
 
-### `rs.getPattern(item)`
+### `storage.getPattern(item)`
 
 Gets information about a particular item crafting pattern.
 
@@ -191,7 +191,7 @@ Gets information about a particular item crafting pattern.
 * **Returns**: _table_ The link:#pattern[crafting pattern] for that item, or `nil` if no such pattern could be found.
 * **Since**: 1.0.0
 
-### `rs.getFluidPattern(fluid)`
+### `storage.getFluidPattern(fluid)`
 
 Gets information about a particular fluid crafting pattern.
 
@@ -202,14 +202,14 @@ Gets information about a particular fluid crafting pattern.
 * **Returns**: _table_ The link:#pattern[crafting pattern] for that fluid, or `nil` if no such pattern could be found.
 * **Since**: 1.0.0
 
-### `rs.getTasks()`
+### `storage.getTasks()`
 
 Gets the current crafting tasks of this network.
 
 * **Returns**: _table_ The list of crafting tasks (if any).
 * **Since**: 1.0.0
 
-### `rs.scheduleTask(item[, count[, canSchedule]])`
+### `storage.scheduleTask(item[, count[, canSchedule]])`
 
 Schedules an item crafting task.
 
@@ -222,7 +222,7 @@ Schedules an item crafting task.
 * **Returns**: _table_ The link:#task[crafting task] (even if not scheduled), or `nil` if crafting is not possible (e.g. some inputs are missing)
 * **Since**: 1.0.0
 
-### `rs.scheduleFluidTask(fluid[, amount[, canSchedule]])`
+### `storage.scheduleFluidTask(fluid[, amount[, canSchedule]])`
 
 Schedules a fluid crafting task.
 
@@ -235,7 +235,7 @@ Schedules a fluid crafting task.
 * **Returns**: _table_ The link:#task[crafting task] (even if not scheduled), or `nil` if crafting is not possible (e.g. some inputs are missing)
 * **Since**: 1.0.0
 
-### `rs.cancelTask(item)`
+### `storage.cancelTask(item)`
 
 Cancels an item crafting task.  Note that this doesn't automatically cancel sub-tasks.
 
@@ -246,7 +246,7 @@ Cancels an item crafting task.  Note that this doesn't automatically cancel sub-
 * **Returns**: _number_ The number of pending crafting tasks successfully cancelled.
 * **Since**: 1.0.0
 
-### `rs.cancelFluidTask(fluid)`
+### `storage.cancelFluidTask(fluid)`
 
 Cancels a fluid crafting task.  Note that this doesn't automatically cancel sub-tasks.
 
@@ -259,7 +259,7 @@ Cancels a fluid crafting task.  Note that this doesn't automatically cancel sub-
 
 ## Transfer
 
-### `rs.extractItem(item[, count[, direction]])`
+### `storage.extractItem(item[, count[, direction]])`
 
 Extracts items from the storage network and inserts them into an inventory adjacent to the RS Peripheral block.
 
@@ -274,7 +274,7 @@ Note that it may extract fewer items than requested if the network is getting em
 * **Returns**: _number_ The number of items successfully transferred (or 0 if no items could be transferred).
 * **Since**: 1.0.0
 
-### `rs.extractFluid(fluid[, amount[, direction]])`
+### `storage.extractFluid(fluid[, amount[, direction]])`
 
 Extracts fluid from the storage network and inserts it into a tank adjacent to the RS Peripheral block.
 
