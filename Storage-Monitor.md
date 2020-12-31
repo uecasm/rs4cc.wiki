@@ -1,5 +1,7 @@
 This is an example (but useful!) script that performs automatic storage management for a list of items.
 
+It will show the amount of items currently stored vs. a target level that you specify, and (if the system knows how to) will automatically craft more items if the storage is below the target.
+
 It currently only supports basic items (without NBT) and only items, not fluid, but it could be extended to support these fairly easily if desired.
 
 # Setup
