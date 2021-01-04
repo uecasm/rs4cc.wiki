@@ -1,3 +1,9 @@
+> Storage Monitor was written for version 1.0.0 of this mod, and due to some breaking changes will not work as-is on 1.1.0.
+> 
+> However see [[AutoStock]] instead, which is an improved version for 1.1.0+.
+
+***
+
 This is an example (but useful!) script that performs automatic storage management for a list of items.
 
 It will show the amount of items currently stored vs. a target level that you specify, and (if the system knows how to) will automatically craft more items if the storage is below the target.
