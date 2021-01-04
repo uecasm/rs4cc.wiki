@@ -10,6 +10,8 @@ Within your lua program, simply call APIs from `refinedstorage` directly -- this
 
 You do not need to explicitly `peripheral.wrap` the peripheral when there's only one attached to the computer.  If you have more than one attached (e.g. for subnetworks) then you should explicitly wrap all of them to ensure that you're accessing the right ones -- the global `refinedstorage` could be either of them, and it could change over time.
 
+(Note that this only applies to 1.1.0+; if you're still using 1.0.0 then you do have to explicitly wrap.)
+
 # API common notes
 
 Almost all API methods will return either a single value on success (or partial success); on failure they return two values -- the first is `nil` and the second is a string with a human-readable error message.  You can ignore the second return value if you wish, but it may be useful to log it to help track down problems.
