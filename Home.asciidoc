@@ -2,17 +2,13 @@ RefinedStorage for ComputerCraft (or **rs4cc**) is a Minecraft mod that integrat
 
 # Getting Started
 
-Craft a "Refined Storage Peripheral" block and place it either directly next to a computer or turtle, or connected via a Wired or Wireless Modem to one.  Also connect this block to your Refined Storage network, either via cable or by placing it next to an existing block.
+Craft a "Refined Storage Peripheral" block and place it either directly next to a computer or turtle, or connected via a Wired Modem to one.  Also connect this block to your Refined Storage network, either via cable or by placing it next to an existing block.
 
 Note that due to the flexibility and power of lua coding, each peripheral block and each computer connected to it will draw a hefty chunk of extra RF/t energy on your storage system.  (If you want to rebalance this, there are settings available in the server config file.)
 
-Within your lua program, simply call:
+Within your lua program, simply call APIs from `refinedstorage` directly -- this API automatically becomes available once you reboot a computer that has an RS peripheral connected.  (If you break/replace the peripheral, reboot the computer again.)
 
-```lua
-storage = peripheral.wrap("right");
-```
-
-(or substitute whichever side of the computer that the peripheral block is located, or the name of the modem attached to the peripheral block).  You can then use this to make calls to the API below.
+You do not need to explicitly `peripheral.wrap` the peripheral when there's only one attached to the computer.  If you have more than one attached (e.g. for subnetworks) then you should explicitly wrap all of them to ensure that you're accessing the right ones -- the global `refinedstorage` could be either of them, and it could change over time.
 
 # API common notes
 
@@ -37,16 +33,20 @@ The bare minimum when supplying an item description as a parameter is the minecr
 
 In some cases you may need to also specify NBT values, e.g:
 
-    {name="computercraft:disk",json="{Color:5744206}"}
+    {name="computercraft:disk",nbt="543569198bcc713dabcbc4f9b5bf0715"}
 
-It's never necessary to provide any other values as a parameter, but more information is provided when receiving an item as a return value (either from a pattern or from storage).  This can include the `count` of the item as well as decoding some info from the json, such as enchantments.  It's best to go look at specific items in your own storage system to figure out what values are returned.
+It's never necessary to provide any other values as a parameter, but more information is provided when receiving an item as a return value (either from a pattern or from storage).  This can include the `count` of the item as well as decoding some properties from the NBT, such as damage and enchantments.  It's best to go look at specific items in your own storage system to figure out what values are returned.
 
-Note that currently ComputerCraft does not provide the `json` tags for items in other kinds of storage container.  Both do however provide an `nbt` hashvalue that should theoretically be equal if the items are the same, which may be sufficient if you just want to compare items (but may not be sufficient to extract matching items from Refined Storage).
+Note that the NBT values are hashes of the actual data, and cannot be used to reconstruct the contents, to avoid breaking the progression systems of other mods that may rely on the actual values not being directly available to the player.  These are the same values provided by ComputerCraft for regular inventories, so you can use them for comparison.
+
+However on items with complex tags it's possible for what is actually the same item with the same data to produce multiple different NBT hashes, so it can't always be relied on.  But then, Refined Storage can also have trouble dealing with items with these complex tags as well.
+
+Some server config options are available that allow providing more reversible encodings of the data, which can sometimes help with these issues.  But they have a higher risk of breaking mod progression and it's not recommended to enable them.  They might even be removed in a future mod version.
 
 [[fluiddesc]]
 ## Fluid descriptions
 
-Fluid descriptions are essentially the same as item descriptions, except that instead of a `count` of items they have an `amount` of fluid (measured in milli-Buckets or mB as usual).  It's also a lot rarer for `json`/`nbt` values to be required, although not impossible.
+Fluid descriptions are essentially the same as item descriptions, except that instead of a `count` of items they have an `amount` of fluid (measured in milli-Buckets or mB as usual).  It's also a lot rarer for NBT values to be required, although not impossible.
 
 [[pattern]]
 ## Crafting patterns
@@ -63,8 +63,6 @@ Non-processing patterns may have `inputs`, `outputs`, and `byproducts` (e.g. ret
 The `stack` contains the `item` (and `count`) or `fluid` (and `amount`) that was requested to craft.
 
 The `pattern` contains the crafting pattern being used.
-
-The `quantity` is how many instances of that pattern were scheduled.
 
 # Direction values
 
@@ -104,59 +102,77 @@ Gets the storage capacity and usage of this network.
 ** `devices`: an array of each individual storage device's `type`, `capacity`, and `usage`.
 * **Since**: 1.0.0
 
-### `storage.getItems()`
+### `storage.getItems([item])`
 
-Gets information about all items stored in the network.
+Gets information about all items stored in the network, or all items matching a specific item name.
+
+|===
+| `item` | Optional | _table_ | The link:#itemdesc[item description] of an item (only the name is used).
+|===
 
 * **Returns**: _table_ An array of link:#itemdesc[item description]s.
-* **Since**: 1.0.0
+* **Since**: 1.0.0; 1.1.0 adds item parameter
 
-### `storage.getFluids()`
+### `storage.getFluids([fluid])`
 
-Gets information about all fluids stored in the network.
+Gets information about all fluids stored in the network, or all fluids matching a specific fluid name.
+
+|===
+| `fluid` | Optional | _table_ | The link:#fluiddesc[fluid description] of a fluid (only the name is used).
+|===
 
 * **Returns**: _table_ An array of link:#fluiddesc[fluid description]s.
-* **Since**: 1.0.0
+* **Since**: 1.0.0; 1.1.0 adds fluid parameter
 
-### `storage.getItem(item[, compareNBT])`
+### `storage.getItem(item[, compareNBT[, evenIfZero]])`
 
 Gets information about a particular item stored in the network.
 
 |===
 | `item` | Required | _table_ | The link:#itemdesc[item description] of the item.
 | `compareNBT` | Optional | _boolean_ | If false, tries to find any matching item regardless of NBT; if true or omitted, won't find items with different NBT
+| `evenIfZero` | Optional | _boolean_ | If true, returns item information (with zero count) when there is no such item instead
 |===
 
 * **Returns**: _table_ The link:#itemdesc[item description] of the first matching item found, or an empty table if there was no such item.
-* **Since**: 1.0.0
+* **Since**: 1.0.0; 1.1.0 adds evenIfZero parameter
 
-### `storage.getFluid(fluid[, compareNBT])`
+### `storage.getFluid(fluid[, compareNBT[, evenIfZero]])`
 
 Gets information about a particular fluid stored in the network.
 
 |===
 | `fluid` | Required | _table_ | The link:#fluiddesc[fluid description] of the fluid.
 | `compareNBT` | Optional | _boolean_ | If false, tries to find any matching fluid regardless of NBT; if true or omitted, won't find fluids with different NBT
+| `evenIfZero` | Optional | _boolean_ | If true, returns fluid information (with zero amount) when there is no such fluid instead
 |===
 
 * **Returns**: _table_ The link:#fluiddesc[fluid description] of the first matching fluid found, or an empty table if there was no such fluid.
-* **Since**: 1.0.0
+* **Since**: 1.0.0; 1.1.0 adds evenIfZero parameter
 
 ## Auto-Crafting
 
-### `storage.getPatterns()`
+### `storage.getPatterns([item])`
 
-Gets all known item crafting patterns.
+Gets all known item crafting patterns, or all patterns with the specified output item.
+
+|===
+| `item` | Optional | _table_ | The link:#itemdesc[item description] of an item (only the name is used).
+|===
 
 * **Returns**: _table_ An array of item link:#pattern[crafting patterns].
-* **Since**: 1.0.0
+* **Since**: 1.0.0; 1.1.0 adds item parameter
 
-### `storage.getFluidPatterns()`
+### `storage.getFluidPatterns([fluid])`
 
-Gets all known fluid crafting patterns.
+Gets all known fluid crafting patterns, or all patterns with the specified output fluid.
+
+|===
+| `fluid` | Optional | _table_ | The link:#fluiddesc[fluid description] of a fluid (only the name is used).
+|===
 
 * **Returns**: _table_ An array of fluid link:#pattern[crafting patterns].
-* **Since**: 1.0.0
+* **Since**: 1.0.0; 1.1.0 adds fluid parameter
 
 ### `storage.hasPattern(item)`
 
@@ -215,7 +231,7 @@ Schedules an item crafting task.
 
 |===
 | `item` | Required | _table_ | The link:#itemdesc[item description] of the output item.
-| `count` | Optional | _number_ | The number of items to craft.  If omitted, it will do one crafting operation.
+| `count` | Optional | _number_ | The number of items to craft.  If omitted, it will use the `count` in `item`; if that is omitted too, it will make 1.
 | `canSchedule` | Optional | _boolean_ | If false, it will report the crafting task but not actually start it; if true or omitted, it will be started.
 |===
 
