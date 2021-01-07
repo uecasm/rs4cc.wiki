@@ -3,6 +3,7 @@ AutoStock is an updated version of the Storage Manager program.  It's already in
 It will show the amount of items currently stored vs. a target level that you specify, and (if the system knows how to) will automatically craft more items if the storage is below the target.
 
 It supports both items and fluids (both monitoring and crafting), and limited support for items with NBT.
+(The AE2 version doesn't support fluid crafting, of course; but you can still monitor fluid levels.)
 
 # Setup
 
@@ -15,6 +16,8 @@ The RS Peripheral and one of the Monitor blocks must be touching the computer (o
 The monitor should be a minimum of 2 blocks wide (3 is recommended), and a minimum of 1 block high (add more height if you want more items).
 
 The RS Peripheral block needs to be connected to your Refined Storage network, via cable or touching another connected RS block.
+
+(For AE2, the installation is the same except that you need the ME Peripheral block and an ME network, of course.)
 
 # Code
 
