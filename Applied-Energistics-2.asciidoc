@@ -4,9 +4,9 @@ Note that AE2 has a much smaller API since it has much fewer features than Refin
 
 # Getting Started
 
-Craft an "ME Peripheral" block and place it either directly next to a computer or turtle, or connected via a Wired Modem to one.  Also connect this block to your AE network, either via cable or by placing it next to an existing block.
+Craft an "ME Peripheral" block and place it either directly next to a computer or turtle, or connected via a Wired Modem to one.  Also connect this block to your AE network via cable.
 
-Note that due to the flexibility and power of lua coding, each peripheral block and each computer connected to it will draw a hefty chunk of extra RF/t energy on your storage system.  Additionally, while the block uses no channels with no computers connected, each connected computer requires 8 dedicated channels (one entirely regular cable, or quarter of a dense cable).  So it's not for the early-game.  (If you want to rebalance this, there are settings available in the server config file.)
+Note that due to the flexibility and power of lua coding, each peripheral block and each computer connected to it will draw a hefty chunk of extra RF/t energy on your storage system.  Additionally, while the block uses no channels with no computers connected, each connected computer requires 8 dedicated channels (one entire regular cable, or quarter of a dense cable).  So it's not for the early-game.  (If you want to rebalance this, there are settings available in the server config file.)
 
 Within your lua program, simply call APIs from `ae2` directly -- this API automatically becomes available once you reboot a computer that has an RS peripheral connected.  (If you break/replace the peripheral, reboot the computer again.)
 
