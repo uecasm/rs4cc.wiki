@@ -1,4 +1,4 @@
-AutoStock is an updated version of the Storage Manager program.  It's already included by default when using 1.1.0 or newer of the mod.
+AutoStock is an updated version of the [[Storage Monitor]] program.  It's already included by default when using 1.1.0 or newer of the mod.
 
 It will show the amount of items currently stored vs. a target level that you specify, and (if the system knows how to) will automatically craft more items if the storage is below the target.
 
